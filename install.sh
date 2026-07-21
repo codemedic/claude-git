@@ -30,9 +30,24 @@ fi
 # Create install dir
 mkdir -p "$INSTALL_DIR"
 
-# Download
-curl -fsSL "https://raw.githubusercontent.com/${REPO}/main/claude-git" -o "$INSTALL_DIR/$BINARY_NAME"
-chmod +x "$INSTALL_DIR/$BINARY_NAME"
+# Download to a temp file first and sanity-check it before installing, so a
+# dropped connection or bad response body can't leave a broken/partial
+# binary in place (mirrors cmd_upgrade's own install path).
+TMPFILE=$(mktemp "$INSTALL_DIR/$BINARY_NAME.XXXXXX")
+if ! curl -fsSL "https://raw.githubusercontent.com/${REPO}/main/claude-git" -o "$TMPFILE"; then
+  rm -f "$TMPFILE"
+  echo "Error: download failed."
+  exit 1
+fi
+
+if ! bash -n "$TMPFILE" 2>/dev/null; then
+  rm -f "$TMPFILE"
+  echo "Error: downloaded file is corrupt."
+  exit 1
+fi
+
+chmod +x "$TMPFILE"
+mv -f "$TMPFILE" "$INSTALL_DIR/$BINARY_NAME"
 
 # Determine shell RC file
 SHELL_RC="$HOME/.zshrc"
