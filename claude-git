@@ -363,6 +363,7 @@ cmd_config() {
   else
     echo "${var_name}=\"${value}\"" >> "$CONFIG_FILE"
   fi
+  chmod 600 "$CONFIG_FILE"
 
   echo "$key = $value"
 }
