@@ -29,6 +29,8 @@ curl -fsSL https://raw.githubusercontent.com/lucasnevespereira/claude-git/main/i
 | `claude-git help`           | Show usage and available commands                        |
 | `claude-git version`        | Show the installed version                                |
 
+`commit` and `prefix` stage changes to already-tracked files only (`git add -u`). New/untracked files must be staged yourself with `git add` before committing.
+
 ### Aliases
 
 The installer adds short aliases automatically:
