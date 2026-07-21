@@ -26,6 +26,8 @@ curl -fsSL https://raw.githubusercontent.com/lucasnevespereira/claude-git/main/i
 | `claude-git pr`             | Generate a PR description from your branch diff          |
 | `claude-git pr develop`     | PR description against a different base branch           |
 | `claude-git explain`        | Get a plain-English explanation of what your changes do  |
+| `claude-git help`           | Show usage and available commands                        |
+| `claude-git version`        | Show the installed version                                |
 
 ### Aliases
 
