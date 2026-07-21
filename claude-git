@@ -233,6 +233,19 @@ claude_pipe() {
 
 # --- Commands ---
 
+# Token Claude is instructed to return verbatim when it cannot produce a
+# usable single-line commit message (e.g. an ambient CLAUDE.md/policy blocks
+# a direct answer) instead of a refusal or clarifying question that would
+# otherwise be treated as the message itself.
+NO_MESSAGE_TOKEN="NO_MESSAGE"
+
+# Build a commit-message prompt with the NO_MESSAGE fallback instruction
+# appended, so failure is explicit rather than guessed from response shape.
+commit_msg_prompt() {
+  printf '%s if you cannot produce a valid single-line commit message for any reason, output exactly: %s' \
+    "$1" "$NO_MESSAGE_TOKEN"
+}
+
 cmd_msg() {
   local scope="auto"
   case "${1:-}" in
@@ -242,9 +255,14 @@ cmd_msg() {
   esac
 
   has_changes || die "no changes to commit."
-  get_diff "$scope" | claude_pipe \
-    "propose a conventional commit message for these changes. one line, max 72 chars. output only the message, nothing else." \
-    256
+
+  local msg
+  msg=$(get_diff "$scope" | claude_pipe \
+    "$(commit_msg_prompt "propose a conventional commit message for these changes. one line, max 72 chars. output only the message, nothing else.")" \
+    256)
+
+  [[ "$msg" == "$NO_MESSAGE_TOKEN" ]] && die "Claude could not produce a commit message for these changes."
+  printf '%s\n' "$msg"
 }
 
 # Stage tracked changes and commit $1, prompting for confirmation unless
@@ -273,10 +291,10 @@ cmd_commit() {
 
   local msg
   msg=$(get_diff | claude_pipe \
-    "propose a conventional commit message for these changes. one line, max 72 chars. output only the message, nothing else." \
+    "$(commit_msg_prompt "propose a conventional commit message for these changes. one line, max 72 chars. output only the message, nothing else.")" \
     256)
 
-  [[ -z "$msg" ]] && die "failed to generate commit message."
+  [[ -z "$msg" || "$msg" == "$NO_MESSAGE_TOKEN" ]] && die "Claude could not produce a commit message for these changes."
 
   confirm_and_commit "$msg" "$auto_yes"
 }
@@ -304,10 +322,10 @@ cmd_prefix() {
 
   local msg
   msg=$(get_diff | claude_pipe \
-    "propose a commit message for these changes prefixed with '${prefix}:'. one line, max 72 chars. output only the message, nothing else." \
+    "$(commit_msg_prompt "propose a commit message for these changes prefixed with '${prefix}:'. one line, max 72 chars. output only the message, nothing else.")" \
     256)
 
-  [[ -z "$msg" ]] && die "failed to generate commit message."
+  [[ -z "$msg" || "$msg" == "$NO_MESSAGE_TOKEN" ]] && die "Claude could not produce a commit message for these changes."
 
   confirm_and_commit "$msg" "$auto_yes"
 }
