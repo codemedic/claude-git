@@ -147,11 +147,13 @@ call_api() {
     return 1
   fi
 
-  # Extract text from response
+  # Extract text from response. Non-greedy match: stop at the first
+  # unescaped closing quote, not the last quote in the whole response
+  # (content is always followed by stop_reason/usage/etc).
   printf '%s' "$response" \
-    | sed -n 's/.*"text"[[:space:]]*:[[:space:]]*"\(.*\)".*/\1/p' \
+    | sed -n 's/.*"text"[[:space:]]*:[[:space:]]*"\(\([^"\\]\|\\.\)*\)".*/\1/p' \
     | head -1 \
-    | sed 's/\\n/\n/g; s/\\\\/\\/g'
+    | sed 's/\\n/\n/g; s/\\"/"/g; s/\\\\/\\/g'
 }
 
 # Send prompt to Claude CLI. Returns text on success.
