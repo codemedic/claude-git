@@ -60,7 +60,7 @@ claude-git config api_key sk-ant-... # use direct API calls (faster)
 | `api_key`   | _(not set)_ | Anthropic API key for direct API calls (faster than CLI)   |
 | `mode`      | `auto`      | `auto`, `api`, or `cli`                                    |
 
-Config is stored in `~/.claude-git`.
+Config is stored in `~/.claude-git`. An explicitly exported environment variable (e.g. `CLAUDE_GIT_MODEL=sonnet claude-git msg`) takes priority over a value persisted there.
 
 ## Update / Uninstall
 

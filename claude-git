@@ -10,12 +10,27 @@ CONFIG_FILE="$HOME/.claude-git"
 
 # --- Config ---
 
+# Remember which vars were explicitly exported so they can take priority
+# over the persisted config file, sourced below.
+_env_model="${CLAUDE_GIT_MODEL+x}";        _env_model_val="${CLAUDE_GIT_MODEL-}"
+_env_max_lines="${CLAUDE_GIT_MAX_LINES+x}"; _env_max_lines_val="${CLAUDE_GIT_MAX_LINES-}"
+_env_api_key="${ANTHROPIC_API_KEY+x}";     _env_api_key_val="${ANTHROPIC_API_KEY-}"
+_env_mode="${CLAUDE_GIT_MODE+x}";          _env_mode_val="${CLAUDE_GIT_MODE-}"
+
 CLAUDE_GIT_MODEL="${CLAUDE_GIT_MODEL:-haiku}"
 CLAUDE_GIT_MAX_LINES="${CLAUDE_GIT_MAX_LINES:-2000}"
 ANTHROPIC_API_KEY="${ANTHROPIC_API_KEY:-}"
 CLAUDE_GIT_MODE="${CLAUDE_GIT_MODE:-auto}"
 
 [[ -f "$CONFIG_FILE" ]] && source "$CONFIG_FILE"
+
+# A var explicitly exported in the environment wins over a value
+# persisted in the config file.
+[[ -n "$_env_model" ]]     && CLAUDE_GIT_MODEL="$_env_model_val"
+[[ -n "$_env_max_lines" ]] && CLAUDE_GIT_MAX_LINES="$_env_max_lines_val"
+[[ -n "$_env_api_key" ]]   && ANTHROPIC_API_KEY="$_env_api_key_val"
+[[ -n "$_env_mode" ]]      && CLAUDE_GIT_MODE="$_env_mode_val"
+unset _env_model _env_model_val _env_max_lines _env_max_lines_val _env_api_key _env_api_key_val _env_mode _env_mode_val
 
 # --- Utilities ---
 
