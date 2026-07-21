@@ -10,8 +10,14 @@ if [[ ! "$TYPE" =~ ^(patch|minor|major)$ ]]; then
   exit 1
 fi
 
+if [[ -n "$(git status --porcelain)" ]]; then
+  echo "Working tree is not clean. Commit or stash changes before releasing."
+  exit 1
+fi
+
 # Read current version from script
 CURRENT=$(grep '^VERSION=' claude-git | cut -d'"' -f2)
+[[ "$CURRENT" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "Could not parse current version (got: '${CURRENT}')."; exit 1; }
 IFS='.' read -r MAJOR MINOR PATCH <<< "$CURRENT"
 
 case "$TYPE" in
@@ -31,7 +37,7 @@ fi
 
 # Commit, tag, push
 git add claude-git
-git commit -m "release: v${NEW}"
+git commit claude-git -m "release: v${NEW}"
 git tag "v${NEW}"
 git push && git push --tags
 
