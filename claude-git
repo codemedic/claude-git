@@ -211,6 +211,24 @@ cmd_msg() {
     256
 }
 
+# Stage tracked changes and commit $1, prompting for confirmation unless
+# $2 (auto_yes) is true.
+confirm_and_commit() {
+  local msg="$1" auto_yes="$2"
+
+  echo ""
+  echo "  $msg"
+  echo ""
+
+  if ! $auto_yes; then
+    printf "Commit with this message? [y/N] "
+    read -r confirm
+    [[ "$confirm" =~ ^[yY]$ ]] || { echo "Aborted."; return 0; }
+  fi
+
+  git add -u && git commit -m "$msg"
+}
+
 cmd_commit() {
   local auto_yes=false
   [[ "${1:-}" == "-y" || "${1:-}" == "--yes" ]] && auto_yes=true
@@ -224,27 +242,21 @@ cmd_commit() {
 
   [[ -z "$msg" ]] && die "failed to generate commit message."
 
-  echo ""
-  echo "  $msg"
-  echo ""
-
-  if $auto_yes; then
-    git add -u && git commit -m "$msg"
-  else
-    printf "Commit with this message? [y/N] "
-    read -r confirm
-    if [[ "$confirm" =~ ^[yY]$ ]]; then
-      git add -u && git commit -m "$msg"
-    else
-      echo "Aborted."
-    fi
-  fi
+  confirm_and_commit "$msg" "$auto_yes"
 }
 
 cmd_prefix() {
-  local prefix="${1:-}"
-  local auto_yes=false
-  [[ "${2:-}" == "-y" || "${2:-}" == "--yes" ]] && auto_yes=true
+  local prefix="" auto_yes=false
+
+  # Parse flags position-independently: `-y`/`--yes` can appear before or
+  # after the prefix (previously only checked as $2, so `prefix -y` with
+  # no explicit ID was misread as a literal prefix of "-y").
+  for arg in "$@"; do
+    case "$arg" in
+      -y|--yes) auto_yes=true ;;
+      *)        prefix="$arg" ;;
+    esac
+  done
 
   # Use explicit prefix or auto-detect from branch name
   if [[ -z "$prefix" ]]; then
@@ -261,21 +273,7 @@ cmd_prefix() {
 
   [[ -z "$msg" ]] && die "failed to generate commit message."
 
-  echo ""
-  echo "  $msg"
-  echo ""
-
-  if $auto_yes; then
-    git add -u && git commit -m "$msg"
-  else
-    printf "Commit with this message? [y/N] "
-    read -r confirm
-    if [[ "$confirm" =~ ^[yY]$ ]]; then
-      git add -u && git commit -m "$msg"
-    else
-      echo "Aborted."
-    fi
-  fi
+  confirm_and_commit "$msg" "$auto_yes"
 }
 
 cmd_review() {
