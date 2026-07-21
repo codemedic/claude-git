@@ -89,16 +89,30 @@ has_changes() {
 }
 
 get_diff() {
+  local scope="${1:-auto}"
   local diff=""
 
-  if git rev-parse --verify HEAD &>/dev/null; then
-    diff=$(git diff HEAD 2>/dev/null)
-  fi
-  if [[ -z "$diff" ]]; then
-    diff=$(git diff --cached 2>/dev/null)
-  fi
+  case "$scope" in
+    staged)
+      diff=$(git diff --cached 2>/dev/null)
+      ;;
+    *)
+      if git rev-parse --verify HEAD &>/dev/null; then
+        diff=$(git diff HEAD 2>/dev/null)
+      fi
+      if [[ -z "$diff" ]]; then
+        diff=$(git diff --cached 2>/dev/null)
+      fi
+      ;;
+  esac
 
-  [[ -z "$diff" ]] && die "no diff found. Stage changes or modify tracked files."
+  if [[ -z "$diff" ]]; then
+    if [[ "$scope" == "staged" ]]; then
+      die "no staged changes found."
+    else
+      die "no diff found. Stage changes or modify tracked files."
+    fi
+  fi
 
   local total
   total=$(printf '%s\n' "$diff" | wc -l | tr -d ' ')
@@ -220,8 +234,15 @@ claude_pipe() {
 # --- Commands ---
 
 cmd_msg() {
+  local scope="auto"
+  case "${1:-}" in
+    --staged|--cached) scope="staged" ;;
+    "") ;;
+    *) die "unknown option: $1 (usage: claude-git msg [--staged])" ;;
+  esac
+
   has_changes || die "no changes to commit."
-  get_diff | claude_pipe \
+  get_diff "$scope" | claude_pipe \
     "propose a conventional commit message for these changes. one line, max 72 chars. output only the message, nothing else." \
     256
 }
@@ -432,7 +453,7 @@ claude-git v${VERSION} — AI-powered git helpers
 Usage: claude-git <command> [options]
 
 Commands:
-  msg                 Propose a commit message (print only)
+  msg [--staged]      Propose a commit message (print only; --staged limits to staged changes)
   commit [--yes|-y]   Propose + commit with confirmation (--yes to skip)
   prefix [ID] [-y]    Propose + commit with prefix (auto-detects from branch)
   review              Review staged/unstaged changes for bugs

@@ -17,7 +17,8 @@ curl -fsSL https://raw.githubusercontent.com/lucasnevespereira/claude-git/main/i
 
 | Command                     | What it does                                             |
 | --------------------------- | -------------------------------------------------------- |
-| `claude-git msg`            | Propose a commit message from your staged changes        |
+| `claude-git msg`            | Propose a commit message from all tracked-file changes   |
+| `claude-git msg --staged`   | Propose a commit message from staged changes only         |
 | `claude-git commit`         | Propose a message and commit with confirmation           |
 | `claude-git commit -y`      | Commit without confirmation                              |
 | `claude-git prefix`         | Commit with a prefix auto-detected from your branch name |
