@@ -227,12 +227,12 @@ cmd_commit() {
   echo ""
 
   if $auto_yes; then
-    git add -A && git commit -m "$msg"
+    git add -u && git commit -m "$msg"
   else
     printf "Commit with this message? [y/N] "
     read -r confirm
     if [[ "$confirm" =~ ^[yY]$ ]]; then
-      git add -A && git commit -m "$msg"
+      git add -u && git commit -m "$msg"
     else
       echo "Aborted."
     fi
@@ -264,12 +264,12 @@ cmd_prefix() {
   echo ""
 
   if $auto_yes; then
-    git add -A && git commit -m "$msg"
+    git add -u && git commit -m "$msg"
   else
     printf "Commit with this message? [y/N] "
     read -r confirm
     if [[ "$confirm" =~ ^[yY]$ ]]; then
-      git add -A && git commit -m "$msg"
+      git add -u && git commit -m "$msg"
     else
       echo "Aborted."
     fi
